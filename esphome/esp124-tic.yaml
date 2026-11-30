@@ -8,15 +8,13 @@ esphome:
   name: ${device_name}
   project:
     name: "rem81.esp124-TIC"
-    version: "1.0.1"
-  platformio_options:
-    lib_deps: NeoPixelBus@2.6.0
-      
+    version: "1.0.2"
+
 esp32:
   board: mhetesp32minikit
   framework:
     type: arduino
-    
+
 wifi:
   networks:
     - ssid: !secret wifi
@@ -29,7 +27,7 @@ wifi:
     subnet: 255.255.255.0
     dns1: !secret dns1
     dns2: !secret dns2
-    
+
 mqtt:
   broker: 192.168.0.204
   port: 1883
@@ -44,7 +42,7 @@ api:
 
 ota:
   platform: esphome
-  
+
 web_server:
   port: 80
 
@@ -58,8 +56,8 @@ i2c:
   scl: GPIO22 #D1=pin 20
   scan: True
   id: bus_a
-  
-# 
+
+#
 uart:
   id: uart_a
   rx_pin: GPIO23
@@ -73,8 +71,8 @@ teleinfo:
   uart_id: uart_a
   update_interval: 10s
   historical_mode: false
-  
-# Led WS2812 RGB  
+
+# Led WS2812 RGB
 light:
   - platform: partition
     name: led1
@@ -85,13 +83,14 @@ light:
         from: 0
         to: 0
 
-  - platform: neopixelbus
+  - platform: esp32_rmt_led_strip
     num_leds: 1
     pin: GPIO18
     name: "RGB strip"
-    variant: ws2812
+    chipset: WS2812
+    rgb_order: GRB
     id: rgb_led
-    default_transition_length: 0s  
+    default_transition_length: 0s
 
 globals:
   # Ecart maximum admissible entre deux lectures
@@ -121,7 +120,7 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"  
+    state_class: "total_increasing"
     filters:
       - filter_out: 0.0
       - lambda: |-
@@ -132,8 +131,8 @@ sensor:
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};          
-          
+            return {};
+
 
 # Energie Active soutirée Index01 HC Bleu
   - platform: teleinfo
@@ -144,7 +143,7 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"      
+    state_class: "total_increasing"
     filters:
       - lambda: return x / 1000;
       - filter_out: 0.0
@@ -154,7 +153,7 @@ sensor:
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};      
+            return {};
 
 # Energie Active soutirée Index02 HP Bleu
   - platform: teleinfo
@@ -165,9 +164,9 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"      
+    state_class: "total_increasing"
     filters:
-      - lambda: return x / 1000;      
+      - lambda: return x / 1000;
       - filter_out: 0.0
       - lambda: |-
           float MAX_DIFFERENCE = id(ecart_max);  // Difference max entre de lecture, à ajuster selon votre cas de figure.
@@ -175,7 +174,7 @@ sensor:
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};      
+            return {};
 
 # Energie Active soutirée Index03 HC Blanc
   - platform: teleinfo
@@ -186,7 +185,7 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"      
+    state_class: "total_increasing"
     filters:
       - lambda: return x / 1000;
       - filter_out: 0.0
@@ -196,7 +195,7 @@ sensor:
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};      
+            return {};
 
 # Energie Active soutirée Index04 HP Blanc
   - platform: teleinfo
@@ -207,17 +206,17 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"      
+    state_class: "total_increasing"
     filters:
       - lambda: return x / 1000;
-      - filter_out: 0.0   
+      - filter_out: 0.0
       - lambda: |-
           float MAX_DIFFERENCE = id(ecart_max);  // Difference max entre de lecture, à ajuster selon votre cas de figure.
           static float last_value = NAN;
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};       
+            return {};
 
 # Energie Active soutirée Index05 HC Rouge
   - platform: teleinfo
@@ -228,7 +227,7 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"      
+    state_class: "total_increasing"
     filters:
       - multiply: 0.001
       - filter_out: 0.0
@@ -248,17 +247,17 @@ sensor:
     icon: mdi:flash
     teleinfo_id: myteleinfo
     device_class: "energy"
-    state_class: "total_increasing"  
+    state_class: "total_increasing"
     filters:
       - lambda: return x / 1000;
-      - filter_out: 0.0   
+      - filter_out: 0.0
       - lambda: |-
           float MAX_DIFFERENCE = id(ecart_max);  // Difference max entre de lecture, à ajuster selon votre cas de figure.
           static float last_value = NAN;
           if (isnan(last_value) || std::abs(x - last_value) < MAX_DIFFERENCE)
             return last_value = x;
           else
-            return {};       
+            return {};
 
 #Puissance apparente de coupure
   - platform: teleinfo
@@ -267,11 +266,11 @@ sensor:
     name: "Linky PCOUP"
     unit_of_measurement: "kVA"
     device_class: "power"
-    state_class: "measurement"      
+    state_class: "measurement"
     icon: mdi:flash
     teleinfo_id: myteleinfo
 
-#Puissance apparente instantanée ph1 
+#Puissance apparente instantanée ph1
 
   - platform: teleinfo
     id: papp
@@ -279,7 +278,7 @@ sensor:
     name: "Linky PAPP"
     unit_of_measurement: "VA"
     device_class: "power"
-    state_class: "measurement"  
+    state_class: "measurement"
     icon: mdi:flash
     teleinfo_id: myteleinfo
 
@@ -291,7 +290,7 @@ sensor:
     name: "Linky Umoy"
     unit_of_measurement: "V"
     device_class: "voltage"
-    state_class: "measurement"      
+    state_class: "measurement"
     icon: mdi:flash
     teleinfo_id: myteleinfo
 
@@ -302,7 +301,7 @@ sensor:
     name: "Linky I Inst"
     unit_of_measurement: "A"
     device_class: "current"
-    state_class: "measurement"       
+    state_class: "measurement"
     icon: mdi:flash
     teleinfo_id: myteleinfo
 
@@ -312,13 +311,14 @@ sensor:
     tag_name: "NTARF"
     name: "linky N Tarif"
     unit_of_measurement: ""
+    state_class: "measurement"
     icon: mdi:flash
     teleinfo_id: myteleinfo
 
 ############### TEMPLATE  ######################"
 # Calcul du ratio de la puissance apparente utilisée en % par rapport au contrat
   - platform: template
-    name: "Linky P/PCoup"
+    name: "Linky P PCoup"
     id: p100
     icon: mdi:flash
     unit_of_measurement: "%"
@@ -333,7 +333,7 @@ sensor:
     entity_id: sensor.compteur_energie_total_jour_tous_tarifs
     id: hphcj
 
-    
+
 #######################################
 text_sensor:
 # Registre de statuts
@@ -629,7 +629,7 @@ display:
       it.printf(0,15,id(arial),"I Inst=%.0f A",id(iinst).state);
       it.printf(0,30,id(arial),"ConsoJ=%.0f kWh",id(hphcj).state);
       std::string tarif_ = id(ltarf).state;
-      it.printf(0,45,id(arial), tarif_.c_str());      
+      it.printf(0,45,id(arial), tarif_.c_str());
 
 interval:
   - interval: 1h
@@ -638,7 +638,7 @@ interval:
 
 # ------------------------  Scripts
 script:
-# 
+#
 # Couleur du Jour en cours
   - id: calcul_led_jour
     mode: single
@@ -647,7 +647,7 @@ script:
           format: "Ltarf= %f"
           args: [ 'id(ntarif).state']
 
-      - if: 
+      - if:
           condition:
             - lambda: |-
                 return ( id(ntarif).state == 1 || id(ntarif).state == 2);
@@ -657,11 +657,11 @@ script:
                 id: led1
                 brightness: 75%
                 state: on
-                red: 0% 
+                red: 0%
                 green: 0%
-                blue: 100%    
+                blue: 100%
 
-      - if: 
+      - if:
           condition:
             - lambda: |-
                 return ( id(ntarif).state == 3 || id(ntarif).state == 4);
@@ -670,11 +670,11 @@ script:
                 id: led1
                 brightness: 75%
                 state: on
-                red: 100% 
+                red: 100%
                 green: 100%
-                blue: 100%    
-          
-      - if: 
+                blue: 100%
+
+      - if:
           condition:
             - lambda: |-
                 return ( id(ntarif).state == 5 || id(ntarif).state == 6);
@@ -683,6 +683,6 @@ script:
                 id: led1
                 brightness: 75%
                 state: on
-                red: 100% 
+                red: 100%
                 green: 0%
-                blue: 0%    
+                blue: 0%

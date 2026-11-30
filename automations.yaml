@@ -5327,7 +5327,8 @@
     conditions:
     - condition: state
       entity_id: sensor.bureau_sovol_sv06_plus_ace_current_print_state
-      state: paused
+      state:
+      - paused
   actions:
   - continue_on_timeout: false
     timeout: 01:00:00
@@ -6487,3 +6488,21 @@
       entity_id: notify.log_esp128
   max: 50
   mode: queued
+- id: '1795982132725'
+  alias: Imprimante 3D - recharger Moonraker au retour en ligne
+  description: Recharge l'intégration Moonraker (Sovol SV06) quand l'imprimante repasse
+    sous tension
+  triggers:
+  - entity_id: switch.imprimante_3d
+    id: imprimante_on
+    to: 'on'
+    trigger: state
+  - event: start
+    id: ha_start
+    trigger: homeassistant
+  actions:
+  - delay: 00:01:00
+  - action: homeassistant.reload_config_entry
+    data:
+      entry_id: 01M8CDJJ0VRQNZTWWVWV29N1HY
+  mode: restart

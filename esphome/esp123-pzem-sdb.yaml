@@ -14,8 +14,12 @@ esp8266:
 
 wifi:
   networks:
+    - ssid: !secret wifi_esp
+      password: !secret mdpwifi_esp
+      priority: 1
     - ssid: !secret wifi
       password: !secret mdpwifi
+      priority: 0
   reboot_timeout: 5min
   min_auth_mode: WPA2
   manual_ip:

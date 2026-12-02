@@ -320,6 +320,7 @@ sensor:
     tag_name: "NTARF"
     name: "linky N Tarif"
     unit_of_measurement: ""
+    state_class: "measurement"        
     icon: mdi:flash
     teleinfo_id: myteleinfo
 

@@ -5315,23 +5315,26 @@
       parse_mode: plain_text
 - id: '1790242593269'
   alias: Imprimante 3D - Extinction fin d'impression
-  description: Coupe la prise de la Sovol SV06 quand l'impression est terminée et
-    la buse refroidie (entités Moonraker)
+  description: Au début d'impression, note le compteur d'énergie de la prise. À la
+    fin, attend que la buse refroidisse, coupe la prise et envoie durée, énergie et
+    coût sur Telegram (entités Moonraker).
   triggers:
   - entity_id: sensor.bureau_sovol_sv06_plus_ace_current_print_state
-    for: 00:01:00
-    from: printing
+    id: debut
+    to: printing
     trigger: state
-  conditions:
-  - condition: not
-    conditions:
-    - condition: state
-      entity_id: sensor.bureau_sovol_sv06_plus_ace_current_print_state
-      state:
-      - paused
   actions:
-  - continue_on_timeout: false
-    timeout: 01:00:00
+  - wait_for_trigger:
+    - entity_id: sensor.bureau_sovol_sv06_plus_ace_current_print_state
+      for: 00:01:00
+      to:
+      - complete
+      - cancelled
+      - standby
+      - error
+      trigger: state
+  - continue_on_timeout: true
+    timeout: 06:00:00
     wait_template: '{{ states(''sensor.bureau_sovol_sv06_plus_ace_extruder_temperature'')
       | float(100) < seuil_buse }}'
   - condition: not
@@ -5343,16 +5346,27 @@
   - action: telegram_bot.send_message
     data:
       config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      message: 'Durée d''impression : {{ ((trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
-        / 60) | round(0) | int }} min{{-"\n"-}} Imprimante éteinte.{{-"\n"-}} {{ states(''sensor.date_time'')
-        }}'
+      message: 'Durée d''impression : {{ ((now().timestamp() - debut_impression) /
+        60) | round(0) | int }} min
+
+        Énergie : {{ (states(''sensor.imprimante_3d_consommation'') | float(0) - energie_debut)
+        | round(2) }} kWh
+
+        Coût : {{ ((states(''sensor.imprimante_3d_consommation'') | float(0) - energie_debut)
+        * (states(''sensor.calendrier_tempo_prix_kwh_actuel'') | float(0))) | round(2)
+        }} €
+
+        Imprimante éteinte.
+
+        {{ states(''sensor.date_time'') }}'
       title: 'Imprimante 3D : impression terminée'
-    metadata: {}
   - action: switch.turn_off
     target:
       entity_id: switch.imprimante_3d
   mode: single
   variables:
+    debut_impression: '{{ now().timestamp() }}'
+    energie_debut: '{{ states(''sensor.imprimante_3d_consommation'') | float(0) }}'
     seuil_buse: 50
 - id: '1790957781940'
   alias: Sauvegardes Gitea - surveillance

@@ -4464,6 +4464,22 @@
       tac_txt: "{% set v = states('sensor.my_sampling_point_pl_alkalinity') %} {%
         if v in ['unknown', 'unavailable', 'none', 'None', ''] %}\n  n/d\n{% else
         %}\n  {{ (v | float(0)) | round(1) }} mg/l\n{% endif %}"
+  - alias: 'Hivernage (hors gel activé) : rapport court sans IA'
+    if:
+    - condition: state
+      entity_id: select.esp178_piscine_mode_hors_gel
+      state: Activé
+    then:
+    - action: telegram_bot.send_message
+      data:
+        config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
+        parse_mode: plain_text
+        title: Rapport Piscine - Hivernage
+        message: "\U0001F3CA {{ date_jour }}\n\nTemps filtration : {{ temps_filtration_txt
+          }}\nProtection hors gel : {{ mode_hors_gel_txt }}\nTempérature Eau / Ext
+          : {{ temp_eau_txt }} / {{ temp_ext_txt }}\nESP piscine : {{ statut_esp_txt
+          }}"
+    - stop: Rapport d'hivernage envoyé
   - action: ai_task.generate_data
     continue_on_error: true
     response_variable: recap_piscine
@@ -4567,6 +4583,7 @@
             }}\n\n✅ Recommandation\n{{ recap_piscine.data.recommandation }}\n\nNiveau
             : {{ recap_piscine.data.niveau if recap_piscine.data.niveau is defined
             else 'INFO' }}"
+          parse_mode: plain_text
     default:
     - action: telegram_bot.send_message
       data:
@@ -4588,6 +4605,7 @@
           : {{ mode_hors_gel_txt }}\n\n\U0001F9FE Autres\nAcide cyanurique : {{ cya_txt
           }}\nTAC (alcalinité) : {{ tac_txt }}\n\n\U0001F4E1 Système\nESP piscine
           : {{ statut_esp_txt }}"
+        parse_mode: plain_text
   mode: single
 - id: '1787897164923'
   alias: Snapshot prévi conso 6-22h du jour
@@ -4691,6 +4709,8 @@
         %}pas de chauffe alors que le ballon était sous le seuil bas de nuit{% else
         %}pas de chauffe, normal car le ballon était au-dessus du seuil de nuit{%
         endif %}{% else %}inconnu{% endif %}'
+  - variables:
+      rapport_bilan_ia: {}
   - action: ai_task.generate_data
     continue_on_error: true
     data:
@@ -4755,6 +4775,78 @@
             text:
       task_name: rapport bilan nuit 6h
     response_variable: rapport_bilan_ia
+  - alias: Nouvel essai IA si pas de réponse
+    if:
+    - condition: template
+      value_template: '{{ rapport_bilan_ia.data is not defined }}'
+    then:
+    - delay:
+        minutes: 2
+    - action: ai_task.generate_data
+      continue_on_error: true
+      data:
+        entity_id: ai_task.google_ai_task
+        instructions: 'Tu es un assistant énergie domestique. Tu ne dois JAMAIS produire
+          de chiffres, pourcentages, unités ou horaires : toutes les valeurs numériques
+          sont déjà affichées séparément. Ton seul travail est de juger si la nuit
+          s''est déroulée conformément à la prévision faite hier à 22h, et de le dire
+          en une phrase très courte (maximum 15 mots), sans jamais réutiliser ou paraphraser
+          un nombre fourni ci-dessous.
+
+          Contexte (pour information seulement, ne recopie aucune valeur) : - SOC
+          cible fixé hier soir : {{ soc_cible_22h }} % - SOC atteint ce matin : {{
+          soc_actuel_6h }} % - Ecart au SOC cible : {{ ecart_vs_cible_txt }} - SOC
+          prévu sans charge (si rien n''avait chargé) : {{ soc_prevu_0545_sans_charge
+          }} % - Ecart au SOC "sans charge" : {{ ecart_vs_previ_sans_charge_txt }}
+          - Une charge était-elle jugée nécessaire hier soir : {{ ''oui'' if besoin_corrige_pct
+          > 0 else ''non'' }} - Charge estimée avoir eu lieu cette nuit : {{ charge_a_eu_lieu
+          }} - Forçage actif hier soir : {{ forcage_etait_actif }} - Charge réseau
+          cette nuit (détail précis) : {{ charge_reelle_txt }} - Chauffe-eau (ECS)
+          cette nuit : {{ ecs_ia_txt }}
+
+          - Détection système d''une décharge nocturne anormale (calcul déjà fait,
+          ne recalcule rien toi-même) : {{ ''OUI'' if decharge_anormale else ''NON''
+          }}
+
+          Fie-toi UNIQUEMENT au champ "Détection système d''une décharge nocturne
+          anormale" ci-dessus pour juger d''une anomalie de décharge — ne calcule
+          ou n''estime jamais toi-même un écart ou un seuil à partir des autres pourcentages
+          fournis. Si ce champ vaut OUI, signale explicitement que la décharge nocturne
+          a été significativement différente du modèle habituel, même si la cible
+          est atteinte — ne conclus jamais "conforme" dans ce cas. Si ce champ vaut
+          NON, ne mentionne aucune anomalie de décharge, même si l''écart au SOC cible
+          (différent du SOC "sans charge") est très élevé — un grand écart au SOC
+          cible seul n''est jamais un signal d''anomalie.
+
+          Chauffe-eau (ECS) : l''absence de chauffe est normale quand le ballon est
+          déjà chaud et n''est jamais une anomalie. Tu peux mentionner la chauffe
+          de l''ECS dans ta phrase seulement si cela aide à comprendre la nuit, toujours
+          sans chiffre ; si la valeur est inconnue, n''en parle pas. Si le champ indique
+          une absence de chauffe alors que le ballon était sous le seuil bas de nuit,
+          signale-le brièvement (sans chiffre) comme un point à vérifier.
+
+          Exemples de style attendu (ne pas recopier tel quel) : "Nuit conforme à
+          la prévision, cible atteinte." ou "Charge plus faible que prévu, cible non
+          atteinte." ou "Charge plus importante que prévu, à vérifier."'
+        structure:
+          commentaire_bilan:
+            description: Une phrase courte jugeant si la nuit s'est déroulée conformément
+              à la prévision de 22h, sans aucun chiffre ni unité
+            required: true
+            selector:
+              text:
+          niveau:
+            description: Niveau global parmi INFO, VIGILANCE ou ALERTE
+            required: true
+            selector:
+              text:
+          titre:
+            description: Titre très court du message Telegram, sans aucun chiffre
+            required: true
+            selector:
+              text:
+        task_name: rapport bilan nuit 6h
+      response_variable: rapport_bilan_ia
   - choose:
     - conditions:
       - condition: template

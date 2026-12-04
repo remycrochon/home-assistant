@@ -8,11 +8,12 @@ substitutions:
   # Luminosite des LED (1.0 = 100 %)
   lum_jour: "0.7"
   lum_nuit: "0.5"
-  # Type des puces :
-  #  - SK6812 avec canal blanc (RGBW / RGBCW) : GRBW + SK6812
-  #  - WS2812B (RGB seul)                      : GRB  + WS2812X
-  type_led: GRBW
-  variante_led: SK6812
+  # Type des puces (a verifier avec le "Mode test LED") :
+  #  - APA106 (RGB seul)                       : RGB  + APA106
+  #  - si rouge et vert sont inverses          : GRB  + APA106
+  #  - si bande en realite WS2812B             : GRB  + WS2812X
+  type_led: RGB
+  variante_led: APA106
 
 esphome:
   name: ${device_name}
@@ -104,7 +105,7 @@ sensor:
 # Integration HACS "Calendrier Tempo EDF" : couleurs en minuscules
 # internal = utilises uniquement par l'ESP, non remontes dans Home Assistant
 text_sensor:
-  # Jour / nuit : la luminosite passe a 75 % quand le soleil est couche (sun.sun)
+  # Jour / nuit : la luminosite passe a lum_nuit quand le soleil est couche (sun.sun)
   - platform: homeassistant
     name: "Soleil"
     entity_id: sun.sun
@@ -211,7 +212,6 @@ script:
           red: !lambda 'return (couleur == "rouge" || couleur == "jaune" || couleur == "blanc") ? niveau : 0.0f;'
           green: !lambda 'return (couleur == "vert" || couleur == "jaune" || couleur == "blanc") ? niveau : 0.0f;'
           blue: !lambda 'return (couleur == "bleu" || couleur == "blanc") ? niveau : 0.0f;'
-          white: 0%
 
   # Clignotement des 5 LED en rouge (perte reseau)
   - id: blink_leds_red
@@ -226,7 +226,6 @@ script:
           red: !lambda 'return id(blink_state) ? id(intlum) : 0.0f;'
           green: 0%
           blue: 0%
-          white: 0%
 
   # Mise a jour des 5 LED (Tempo, ou couleurs fixes en mode test)
   - id: maj_leds

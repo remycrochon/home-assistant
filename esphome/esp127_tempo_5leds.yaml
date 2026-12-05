@@ -5,9 +5,11 @@ substitutions:
   nb_led: "5"
   # Tension reseau (V) en dessous de laquelle les 5 LED clignotent en rouge
   seuil_reseau: "10"
-  # Luminosite des LED (1.0 = 100 %)
-  lum_jour: "0.7"
-  lum_nuit: "0.5"
+  # Luminosite des LED en % : valeurs de depart, ensuite reglables depuis HA
+  lum_jour: "70"
+  lum_nuit: "50"
+  # Renfort du bleu seul (l'oeil le percoit moins) : 1.0 = aucun, plus grand = plus lumineux
+  coef_bleu: "1.2"
   # Type des puces (a verifier avec le "Mode test LED") :
   #  - APA106 (RGB seul)                       : RGB  + APA106
   #  - si rouge et vert sont inverses          : GRB  + APA106
@@ -21,6 +23,10 @@ esphome:
 #    lib_deps: NeoPixelBus@2.6.0
   on_boot:
     then:
+      # A partir d'ici les LED sont initialisees : l'affichage est autorise
+      - globals.set:
+          id: pret
+          value: 'true'
       # Le "maitre" doit etre allume (en noir) pour que les LED s'affichent
       - light.turn_on:
           id: bandeau
@@ -33,6 +39,8 @@ esphome:
 
 esp8266:
   board: d1_mini
+  # Conserve les reglages de luminosite apres une coupure de courant
+  restore_from_flash: true
   framework:
     version: recommended
 
@@ -59,7 +67,7 @@ ota:
 web_server:
   port: 80
 
-# 5 LED en serie : 0 = aujourd'hui | 1 = demain | 2 = J+2 | 3 = J+3 | 4 = J+4
+# 5 LED en serie : 0 = aujourd'hui (cablee sur le data) | 1 = demain | 2 = J+2 | 3 = J+3 | 4 = J+4
 # Data de la premiere LED sur GPIO3 (RX), comme l'esp141
 light:
   - platform: neopixelbus
@@ -80,7 +88,12 @@ globals:
   - id: intlum
     type: float
     restore_value: no
-    initial_value: '${lum_jour}'
+    initial_value: '${lum_jour} / 100.0f'
+  # Faux pendant le demarrage : empeche d'ecrire sur les LED avant leur initialisation
+  - id: pret
+    type: bool
+    restore_value: no
+    initial_value: 'false'
   # Etat pour le clignotement (perte reseau)
   - id: blink_state
     type: bool
@@ -91,6 +104,40 @@ binary_sensor:
   # Etat de la connexion
   - platform: status
     name: "Status"
+
+# Luminosite jour / nuit reglable depuis Home Assistant
+number:
+  - platform: template
+    name: "Luminosite jour"
+    id: num_lum_jour
+    icon: mdi:brightness-7
+    unit_of_measurement: "%"
+    min_value: 20
+    max_value: 100
+    step: 5
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: ${lum_jour}
+    on_value:
+      then:
+        - script.execute: maj_leds
+
+  - platform: template
+    name: "Luminosite nuit"
+    id: num_lum_nuit
+    icon: mdi:brightness-4
+    unit_of_measurement: "%"
+    min_value: 20
+    max_value: 100
+    step: 5
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: ${lum_nuit}
+    on_value:
+      then:
+        - script.execute: maj_leds
 
 # Tension reseau (meme capteur que l'esp141) : < seuil = perte reseau
 sensor:
@@ -105,7 +152,7 @@ sensor:
 # Integration HACS "Calendrier Tempo EDF" : couleurs en minuscules
 # internal = utilises uniquement par l'ESP, non remontes dans Home Assistant
 text_sensor:
-  # Jour / nuit : la luminosite passe a lum_nuit quand le soleil est couche (sun.sun)
+  # Jour / nuit : la luminosite de nuit s'applique quand le soleil est couche (sun.sun)
   - platform: homeassistant
     name: "Soleil"
     entity_id: sun.sun
@@ -113,8 +160,6 @@ text_sensor:
     internal: true
     on_value:
       then:
-        - lambda: |-
-            id(intlum) = (x == "below_horizon") ? ${lum_nuit} : ${lum_jour};
         - script.execute: maj_leds
 
   - platform: homeassistant
@@ -211,7 +256,9 @@ script:
           range_to: !lambda 'return led;'
           red: !lambda 'return (couleur == "rouge" || couleur == "jaune" || couleur == "blanc") ? niveau : 0.0f;'
           green: !lambda 'return (couleur == "vert" || couleur == "jaune" || couleur == "blanc") ? niveau : 0.0f;'
-          blue: !lambda 'return (couleur == "bleu" || couleur == "blanc") ? niveau : 0.0f;'
+          blue: !lambda |-
+            if (couleur == "bleu") return std::min(1.0f, niveau * (float) ${coef_bleu});
+            return (couleur == "blanc") ? niveau : 0.0f;
 
   # Clignotement des 5 LED en rouge (perte reseau)
   - id: blink_leds_red
@@ -231,6 +278,16 @@ script:
   - id: maj_leds
     mode: restart
     then:
+      # Les curseurs appellent ce script avant que les LED soient pretes : on sort
+      - if:
+          condition:
+            lambda: 'return !id(pret);'
+          then:
+            - script.stop: maj_leds
+      # Luminosite selon le soleil et les curseurs de HA
+      - lambda: |-
+          float pct = (id(soleil).state == "below_horizon") ? id(num_lum_nuit).state : id(num_lum_jour).state;
+          id(intlum) = pct / 100.0f;
       # Pendant une perte reseau, c'est le clignotement rouge qui commande les LED
       - if:
           condition:

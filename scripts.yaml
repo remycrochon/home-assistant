@@ -180,16 +180,18 @@ ecs_off_off:
       entity_id: cover.volet_sdb_rts
     data: {}
     continue_on_error: true
-  - action: cover.close_cover
-    target:
-      entity_id: cover.volet_parents_grand_zb_volets
-    data: {}
-    continue_on_error: true
-  - action: cover.close_cover
-    target:
-      entity_id: cover.volet_ch_parts_petit
-    data: {}
-    continue_on_error: true
+  - if:
+    - condition: state
+      entity_id: input_select.mode_volets_chamb_parents
+      state:
+      - Auto Général
+      - Auto Pos Soleil
+    then:
+    - action: cover.close_cover
+      target:
+        entity_id: cover.volet_parents_grand_zb_volets
+      data: {}
+      continue_on_error: true
   - action: cover.close_cover
     target:
       entity_id: cover.volet_salon_petit
@@ -289,6 +291,23 @@ ecs_off_off:
     - action: cover.open_cover
       target:
         entity_id: cover.volet_grand_ch_sud_zb
+      data: {}
+      continue_on_error: true
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - if:
+    - condition: state
+      entity_id: input_select.mode_volets_chamb_parents
+      state:
+      - Auto Général
+      - Auto Pos Soleil
+    then:
+    - action: cover.open_cover
+      target:
+        entity_id: cover.volet_parents_grand_zb_volets
       data: {}
       continue_on_error: true
 '1706601448211':

@@ -3,7 +3,7 @@ substitutions:
   friendly_name: esp137
   adress_ip: "192.168.0.137"
   time_timezone: "Europe/Paris"
-  
+
 esphome:
   name: ${device_name}
   friendly_name: esp137-vmc
@@ -11,8 +11,8 @@ esphome:
 esp8266:
   board: d1_mini
   framework:
-    version: recommended  
-  
+    version: recommended
+
 wifi:
   networks:
     - ssid: !secret wifi_esp
@@ -22,7 +22,7 @@ wifi:
       password: !secret mdpwifi
       priority: 0
   reboot_timeout: 5min
-  min_auth_mode: WPA2  
+  min_auth_mode: WPA2
   manual_ip:
     static_ip: ${adress_ip}
     gateway: 192.168.0.254
@@ -34,7 +34,7 @@ logger:
   level: DEBUG
 
 api:
-  
+
 ota:
   platform: esphome
 
@@ -42,7 +42,7 @@ web_server:
   port: 80
 
 one_wire:
-  - platform: gpio  
+  - platform: gpio
     pin: GPIO16
 
 # ------------------------  Variables de la régulation
@@ -82,7 +82,7 @@ select:
       - "Manuel"
       - "Automatique"
     optimistic: true
-    restore_value: true    
+    restore_value: true
     on_value:
       then:
         - lambda: |-
@@ -99,7 +99,7 @@ select:
             format: "Mode VMC changé en : %s"
             args: [ 'x.c_str()' ]
             level: INFO
-            
+
 # Input Number pour les seuils et les délais
 number:
   # Délais de la régulation (en secondes)
@@ -272,7 +272,7 @@ sensor:
     update_interval: 10s
     device_class: temperature
     accuracy_decimals: 2
-    
+
   - platform: dallas_temp
     address: 0xbc01a14909646128
     name: "Temp Combles"
@@ -353,6 +353,11 @@ sensor:
     state_class: measurement
     lambda: 'return id(plafond_froid);'
 
+  # Rendement de l'échangeur (soufflage) : rend = (insuf − out) / (aspi − out) × 100
+  # Renvoie NAN (indisponible) et non 0 quand la mesure n'est pas fiable :
+  #   - une sonde est absente (lecture DS18B20 ratée) ;
+  #   - l'écart aspi − out est inférieur à 3 °C (dénominateur trop petit, valeur instable).
+  # Le résultat est borné entre 0 et 100 %.
   - platform: template
     name: "Rendement soufflage"
     id: rend
@@ -363,20 +368,17 @@ sensor:
     accuracy_decimals: 0
     lambda: |-
       if (isnan(id(insuf).state) || isnan(id(out).state) || isnan(id(aspi).state)) {
-        return 0;
+        return NAN;
       }
-      float denom = (id(aspi).state - id(out).state);
-      if (denom == 0) {
-        return 0;
+      float denom = id(aspi).state - id(out).state;
+      if (denom < 3.0) {
+        return NAN;
       }
       float rendement = ((id(insuf).state - id(out).state) / denom) * 100;
-      if (rendement >= 100) {
-        return 100;
-      } else if (rendement < 0) {
-        return 0;
-      }
-      return rendement;
+      return fmin(fmax(rendement, 0.0), 100.0);
 
+  # Rendement de reprise : rend_reprise = (aspi − airv) / (aspi − out) × 100
+  # Même règle : NAN si une sonde manque ou si l'écart est inférieur à 3 °C.
   - platform: template
     name: "Rendement reprise"
     id: rend_reprise
@@ -387,19 +389,14 @@ sensor:
     accuracy_decimals: 0
     lambda: |-
       if (isnan(id(aspi).state) || isnan(id(airv).state) || isnan(id(out).state)) {
-        return 0;
+        return NAN;
       }
-      float denom = (id(aspi).state - id(out).state);
-      if (denom == 0) {
-        return 0;
+      float denom = id(aspi).state - id(out).state;
+      if (denom < 3.0) {
+        return NAN;
       }
       float rendement = ((id(aspi).state - id(airv).state) / denom) * 100;
-      if (rendement >= 100) {
-        return 100;
-      } else if (rendement < 0) {
-        return 0;
-      }
-      return rendement;
+      return fmin(fmax(rendement, 0.0), 100.0);
 
   - platform: template
     name: "Débit estimé VMC"
@@ -410,8 +407,9 @@ sensor:
     update_interval: 60s
     accuracy_decimals: 1
     lambda: |-
+      // Pas de mesure de puissance : débit indisponible (NAN), pas 0
       if (isnan(id(pu).state)) {
-        return 0;
+        return NAN;
       }
       float debit = id(pu).state;
       return debit;
@@ -439,17 +437,19 @@ sensor:
     update_interval: 60s
     accuracy_decimals: 2
     lambda: |-
+      // Une sonde ou une mesure manquante : COP indisponible (NAN), pas 0
       if (isnan(id(pu).state) || isnan(id(debit).state) || isnan(id(insuf).state) || isnan(id(out).state)) {
-        return 0;
-      }    
+        return NAN;
+      }
       float debit_air = (id(debit).state / 3600.0);
       float masse_volumique = 1.2;
       float capacite_thermique = 1000.0;
-      float pu_thermique = debit_air * masse_volumique * capacite_thermique * 
-             (id(insuf).state - id(out).state);    
+      float pu_thermique = debit_air * masse_volumique * capacite_thermique *
+             (id(insuf).state - id(out).state);
       float puissance_electrique = id(pu).state;
+      // VMC à l'arrêt (puissance nulle) : COP non défini, pas 0
       if (puissance_electrique == 0) {
-        return 0;
+        return NAN;
       }
       float cop = pu_thermique / puissance_electrique;
       if (cop < 0) {
@@ -474,7 +474,7 @@ binary_sensor:
         return {};
       }
       return id(rend).state < 20.0;
-      
+
   - platform: status
     name: "Status"
 
@@ -652,7 +652,7 @@ script:
                   id(envoyer_consigne_vmc).execute(id(consigne));
                 }
 
-switch:   
+switch:
   # Validations utilisées par calcul_mode_auto_v1 (seuils actifs ou non)
   - platform: template
     name: "Valid Co"
@@ -695,4 +695,4 @@ switch:
     id: relais_vmc
     name: "Relais VMC (repos)"
     restore_mode: ALWAYS_OFF
-    icon: "mdi:electric-switch"          
+    icon: "mdi:electric-switch"

@@ -5773,19 +5773,15 @@
         '4': Petit salon
         '6.1': Bureau droit
         '6.2': Bureau gauche
-        '7.1': Chambre nord
-        '9.1': Grand volet chambre sud
-        '10.1': Chambre sud
+        '8.1': Grand volet chambre sud
+        '10.1': Parents grand volet
       noms_fermeture:
         '1': Salle de bain
-        '2': Parents grand volet
-        '3': Parents petit volet
-        '4': Petit salon
-        '5': Bureau gauche
-        '6': Bureau droit
-        '7.1': Grand volet chambre sud
-        '8.1': Chambre sud
-        '9.1': Chambre nord
+        '2.1': Parents grand volet
+        '3': Petit salon
+        '4': Bureau gauche
+        '5': Bureau droit
+        '6.1': Grand volet chambre sud
       volet: '{% set noms = noms_ouverture if ''Ouverture'' in script_nom else noms_fermeture
         %}{{ noms.get(etape, ''inconnu (étape '' ~ etape ~ '')'') }}'
   - action: telegram_bot.send_message
@@ -6611,4 +6607,57 @@
   - action: homeassistant.reload_config_entry
     data:
       entry_id: 01M8CDJJ0VRQNZTWWVWV29N1HY
+  mode: restart
+- id: '1796458846030'
+  alias: Volet Ch Parents - Modes Adaptive Cover
+  description: 'Applique les 3 modes de input_select.mode_volets_chamb_parents à Adaptive
+    Cover Pro : Arret = aucune commande, Auto Général = ouverture au début de plage
+    et fermeture de nuit sans suivi du soleil, Auto Pos Soleil = idem avec suivi du
+    soleil.'
+  triggers:
+  - entity_id: input_select.mode_volets_chamb_parents
+    id: mode
+    trigger: state
+  - event: start
+    id: start
+    trigger: homeassistant
+  conditions: []
+  actions:
+  - if:
+    - condition: trigger
+      id: start
+    then:
+    - delay:
+        minutes: 1
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_select.mode_volets_chamb_parents
+        state: Arret
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.chambre_parents_chambre_parents_automatic_control
+    - conditions:
+      - condition: state
+        entity_id: input_select.mode_volets_chamb_parents
+        state: Auto Général
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.chambre_parents_chambre_parents_automatic_control
+      - action: switch.turn_off
+        target:
+          entity_id: switch.chambre_parents_chambre_parents_sun_tracking
+    - conditions:
+      - condition: state
+        entity_id: input_select.mode_volets_chamb_parents
+        state: Auto Pos Soleil
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.chambre_parents_chambre_parents_automatic_control
+      - action: switch.turn_on
+        target:
+          entity_id: switch.chambre_parents_chambre_parents_sun_tracking
   mode: restart

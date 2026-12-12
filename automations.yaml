@@ -1176,6 +1176,9 @@
       persistent_notify_okay_message: Super! toutes les batteries sont OK :)
       persistent_notify_id: batteries_basses
       dashboard_notify_okay_message: Super! toutes les batteries sont OK :)
+      battery_sensor_report_fields:
+      - friendly_name
+      - entity_id
 - id: '1722434877942'
   alias: Camera Activation-Désactivation detection
   description: Activation detection entre 5:30 et 23:30

@@ -1,7 +1,33 @@
 energy_hub:
   installation:
-    cost: 16510
-    commissioned: "2021-05-01"
+    systems:
+      MO-2021:
+        cost: 2810
+        subsidy: 0
+        commissioned: "2021-05-01"
+      MO-2022:
+        cost: 9530
+        subsidy: 0
+        commissioned: "2022-08-01"
+      MPPT-2023:
+        cost: 4170
+        subsidy: 0
+        commissioned: "2023-08-01"
   tariff:
     contract: tempo
     kva: 9
+  batteries:
+    energy_0:
+      name: Battery
+      soc: sensor.victron_mqtt_c0619ab1db0d_system_0_system_dc_battery_soc
+      power: sensor.victron_mqtt_c0619ab1db0d_battery_277_battery_power
+      power_sign: charge_positive
+      capacity_kwh: 11
+      reserve: 10
+      coupling: dc
+  consumers:
+    ve_sous_sol_evcs_hq2603jcduz_energy_jour:
+      name: Borne VE
+      power: sensor.evcs_hq2603jcduz_power
+      energy: sensor.ve_sous_sol_evcs_hq2603jcduz_energy_jour
+      kind: ev_charger

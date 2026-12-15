@@ -22,7 +22,7 @@ esphome:
   name: ${device_name}
   project:
     name: "rem81.Poubelle"
-    version: "1.0.0"
+    version: "1.1.0"
   on_boot:
     then:
       # Le "maitre" doit etre allume (en noir) pour que la LED s'affiche
@@ -98,13 +98,14 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
-  # Memoire du jour J (date AAAAMMJJ et couleur) : le calendrier passe a
-  # l'evenement suivant a 16h00, la LED doit rester fixe jusqu'a minuit
-  - id: jour_j_date
+  # Memoire du jour de sortie (date AAAAMMJJ et couleur) : le calendrier passe
+  # a l'evenement suivant a 16h00. La LED clignote ce jour-la jusqu'a minuit,
+  # puis reste fixe le lendemain (jour J = jour de la collecte)
+  - id: sortie_date
     type: int
     restore_value: yes
     initial_value: '0'
-  - id: jour_j_couleur
+  - id: sortie_couleur
     type: int
     restore_value: yes
     initial_value: '0'
@@ -289,12 +290,12 @@ script:
           } else {
             auto maintenant = id(heure).now();
             if (maintenant.is_valid()) {
-              // Demain : on part de midi pour ne pas etre gene par l'heure d'ete
-              auto demain = ESPTime::from_epoch_local(
-                  maintenant.timestamp + (12 - maintenant.hour) * 3600 + 86400);
+              // Hier : on part de midi pour ne pas etre gene par l'heure d'ete
+              auto hier = ESPTime::from_epoch_local(
+                  maintenant.timestamp + (12 - maintenant.hour) * 3600 - 86400);
               const std::string txt_jour = maintenant.strftime("%Y-%m-%d");
-              const std::string txt_demain = demain.strftime("%Y-%m-%d");
               const int num_jour = maintenant.year * 10000 + maintenant.month * 100 + maintenant.day_of_month;
+              const int num_hier = hier.year * 10000 + hier.month * 100 + hier.day_of_month;
 
               const std::string nom = id(poubelle_nom).state;
               const std::string date_evt = id(poubelle_debut).state.substr(0, 10);
@@ -302,17 +303,17 @@ script:
               if (nom.find("jaune") != std::string::npos) couleur_evt = 1;
               if (nom.find("marron") != std::string::npos) couleur_evt = 2;
 
-              // Jour J : on memorise la couleur jusqu'a minuit
+              // Jour de sortie : on memorise la date et la couleur
               if (couleur_evt != 0 && date_evt == txt_jour) {
-                id(jour_j_date) = num_jour;
-                id(jour_j_couleur) = couleur_evt;
+                id(sortie_date) = num_jour;
+                id(sortie_couleur) = couleur_evt;
               }
 
-              if (id(jour_j_date) == num_jour) {
-                couleur = id(jour_j_couleur);          // jour J : fixe
-              } else if (couleur_evt != 0 && date_evt == txt_demain) {
-                couleur = couleur_evt;                 // veille : clignotant
+              if (id(sortie_date) == num_jour) {
+                couleur = id(sortie_couleur);          // a sortir : clignotant
                 clignote = true;
+              } else if (id(sortie_date) == num_hier) {
+                couleur = id(sortie_couleur);          // jour J : fixe
               }
             }
           }
@@ -323,7 +324,7 @@ script:
             texte = (couleur == 1) ? "Test jaune" : "Test marron";
           } else if (couleur != 0) {
             texte = (couleur == 1) ? "Jaune" : "Marron";
-            texte += clignote ? " (veille)" : " (jour J)";
+            texte += clignote ? " (a sortir)" : " (jour J)";
           }
           if (!id(affichage).has_state() || id(affichage).state != texte) {
             id(affichage).publish_state(texte);

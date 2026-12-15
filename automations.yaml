@@ -6437,8 +6437,8 @@
   alias: Rappel poubelles (calendrier, Bose cuisine)
   description: 'Annonce vocale sur la Bose de la cuisine pour les poubelles du calendrier
     Poubelles : 1er rappel au debut de l''evenement (11h30), 2eme rappel a la fin
-    (16h00). Le nom de l''evenement (Poubelles jaunes / Poubelles marron) est repris
-    dans le message.'
+    (16h00). Le nom de l''evenement (Sortir les poubelles jaunes / Sortir les poubelles
+    marron) est repris dans le message.'
   triggers:
   - trigger: calendar
     event: start
@@ -6459,16 +6459,16 @@
       sequence:
       - action: script.annonce_bose_cuisine
         data:
-          message: 'Premier rappel : il faut sortir les {{ trigger.calendar_event.summary
-            | lower }}.'
+          message: 'Premier rappel : il faut {{ trigger.calendar_event.summary | lower
+            }}.'
     - conditions:
       - condition: trigger
         id: rappel2
       sequence:
       - action: script.annonce_bose_cuisine
         data:
-          message: 'Deuxième rappel : il faut sortir les {{ trigger.calendar_event.summary
-            | lower }}.'
+          message: 'Deuxième rappel : il faut {{ trigger.calendar_event.summary |
+            lower }}.'
   mode: single
 - id: '1793863520494'
   alias: 'Tempo : rafraîchir la couleur de demain le matin'

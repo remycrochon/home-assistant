@@ -5034,6 +5034,9 @@
     entity_id: input_select.mode_spot_garage
     to: Auto
     id: mode_auto
+  - trigger: time_pattern
+    minutes: /30
+    id: rappel_jour
   conditions: []
   actions:
   - choose:
@@ -5256,9 +5259,34 @@
         - action: light.turn_off
           target:
             entity_id: light.garage_inter_zb_spot_garage_ext
-  mode: restart
+    - conditions:
+      - condition: trigger
+        id:
+        - rappel_jour
+      - condition: state
+        entity_id: input_select.mode_spot_garage
+        state: Auto
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.garage_inter_zb_spot_garage_ext
+        continue_on_error: true
+      - delay:
+          seconds: 3
+      - if:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: light.garage_inter_zb_spot_garage_ext
+            state: 'off'
+        then:
+        - action: light.turn_off
+          target:
+            entity_id: light.garage_inter_zb_spot_garage_ext
+  mode: queued
   trace:
     stored_traces: 50
+  max: 10
 - id: new
   alias: Suivi charge réseau CP1 - début/fin réels
   description: Capture heure/SOC/relevé Linky réels au début et à la fin de la charge

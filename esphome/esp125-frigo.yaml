@@ -13,23 +13,25 @@
 #   GND    : masse de l'ADS1115 (GND + ADDR) et du pont diviseur
 #
 # ADS1115 (adresse 0x48, ADDR -> GND) :
-#   A0 = NTC sonde BAC (cablage actuel, securite entretien) -> voir substitution mux_bac
-#   A1, A2 libres ; ALRT non connectee
-#   A3: 3.3V de l'esp
-#   Cible finale : A0 = NTC Bac, A1 = NTC degivrage, A2 = NTC Resistance (mux_bac: "A2_GND") Remy
-# Pont diviseur (un par NTC, a monter pres de l'ESP) :
-#   3,3 V --[ NTC 10 kOhm ]--+-- entree Ax de l'ADS1115
+#   A0 = NTC BAC (connecteur U4 broche 2) -> utilisee (substitution mux_bac)
+#   A1 = NTC degivrage (U4 broche 3) et A2 = NTC resistance (U4 broche 4) :
+#        cablees sur le PCB mais NON utilisees (degivrage et resistance restent sur le 1-Wire)
+#   A3 = 3,3 V de l'ESP via 1 kOhm (correction de la tension)
+#   ALRT non connectee
+# Pont diviseur (un par NTC, sur le PCB, pres de l'ESP) :
+#   3,3 V --[ NTC 10 kOhm ]--+--[ 1 kOhm serie ]-- entree Ax de l'ADS1115
 #                            +--[ 100 nF (104) ]-- GND
-#                            +--[ R reference 10 kOhm 1 % metal ]-- GND
+#                            +--[ R reference 10 kOhm ]-- GND
 #
-# Cable blinde vers chaque NTC : 2 fils (3,3 V + point milieu), blindage a GND cote ESP uniquement.
+# Cable blinde vers chaque NTC : 4 fils (2 paires torsadees) : 2 fils en parallele pour le 3,3 V,
+# 2 fils en parallele pour le point milieu, blindage a GND cote ESP uniquement.
 # ============================================================
 substitutions:
   device_name: esp125-frigo
   adress_ip: "192.168.0.125"
 
   # --- Sonde bac : NTC 10 kOhm via ADS1115 ---
-  # Entree de l'ADS1115 de la NTC bac : A0_GND (cablage actuel) ; A2_GND quand le cablage final sera fait
+  # Entree de l'ADS1115 de la NTC bac : A0_GND (U4 broche 2, definitif, ne plus changer)
   mux_bac: "A0_GND"
   # Valeur reelle de la resistance de reference du pont (a mesurer au multimetre)
   r_ref_bac: "10kOhm"

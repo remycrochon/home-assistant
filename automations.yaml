@@ -6285,7 +6285,7 @@
     info 0), message à l''acquittement d''une alarme encore active (sauf info), message
     au retour à la normale. Les alarmes de priorité info sont acquittées automatiquement
     à leur apparition. Annonce vocale : 3 règles critiques (MP2 arrêt, MP2 indisponible,
-    réseau tension basse) + règle d''essai.'
+    réseau tension basse) (aucune annonce pour la règle d''essai).'
   triggers:
   - trigger: state
     entity_id:
@@ -6318,8 +6318,8 @@
       sequence:
       - if:
         - condition: template
-          value_template: '{{ trigger.to_state.attributes.tag in [''TEST-ALARME'',
-            ''MP2-OFF'', ''MP2-INDISPO'', ''RESEAU-TENSION-BASSE''] }}'
+          value_template: '{{ trigger.to_state.attributes.tag in [''MP2-OFF'', ''MP2-INDISPO'',
+            ''RESEAU-TENSION-BASSE''] }}'
         then:
         - action: script.turn_on
           target:
@@ -6692,3 +6692,78 @@
         target:
           entity_id: switch.chambre_parents_chambre_parents_sun_tracking
   mode: restart
+- id: '1797406807178'
+  alias: Test - Copie des alarmes vers Notify Hub
+  description: 'Test temporaire : copie sur Notify Hub les apparitions et retours
+    à la normale du tableau d''alarmes. L''automatisme Telegram reste inchangé. À
+    désactiver ou supprimer après essai.'
+  triggers:
+  - entity_id: sensor.industrial_alarm_panel_last_event
+    trigger: state
+  conditions:
+  - attribute: event_type
+    condition: state
+    entity_id: sensor.industrial_alarm_panel_last_event
+    state:
+    - activated
+    - cleared
+  actions:
+  - action: notify_hub.send
+    data:
+      message: '{{ states(''sensor.date_time'') }} - {{ trigger.to_state.attributes.name
+        }}'
+      priority: alert
+      source: Tableau d'alarmes
+      title: "{{ '\U0001F6A8 Alarme' if trigger.to_state.attributes.event_type ==
+        'activated' else '✅ Retour à la normale' }}"
+  max: 30
+  mode: queued
+- id: '1797417210916'
+  alias: Volvo - Alerte reconnexion nécessaire
+  description: Telegram dès que Home Assistant demande une reconnexion Volvo, rappel
+    toutes les 6 h, puis confirmation une fois réglé
+  triggers:
+  - event_data:
+      domain: homeassistant
+    event_type: repairs_issue_registry_updated
+    trigger: event
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.event.data.action in [''create'', ''update''] and
+      trigger.event.data.issue_id.startswith(''config_entry_reauth_volvo_'') }}'
+  actions:
+  - variables:
+      probleme: '{{ trigger.event.data.issue_id }}'
+  - repeat:
+      sequence:
+      - action: telegram_bot.send_message
+        data:
+          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
+          message: '{{ states("sensor.date_time") }}
+
+            Home Assistant demande de reconnecter le compte Volvo.
+
+            Paramètres > Corrections > L''authentification a expiré pour Volvo.'
+          title: "\U0001F511 Volvo : reconnexion nécessaire"
+      - continue_on_timeout: true
+        timeout:
+          hours: 6
+        wait_for_trigger:
+        - event_data:
+            action: remove
+            domain: homeassistant
+            issue_id: '{{ probleme }}'
+          event_type: repairs_issue_registry_updated
+          trigger: event
+      until:
+      - condition: template
+        value_template: '{{ wait.completed }}'
+  - action: telegram_bot.send_message
+    data:
+      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
+      message: '{{ states("sensor.date_time") }}
+
+        La demande de reconnexion est levée.'
+      title: ✅ Volvo reconnecté
+  max_exceeded: silent
+  mode: single

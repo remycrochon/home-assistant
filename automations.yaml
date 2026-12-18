@@ -32,181 +32,6 @@
         }}'
       title: Réseau:!!!
   mode: single
-- id: '1634569580188'
-  alias: Blueprint Notification Porte Cellier Ouverte
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.alarme_porte_cellier
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Cellier ouverte
-            après le coucher du soleil'
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Cellier OK'
-      notify_message: ' '
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 600
-      resolved_message: ' '
-      max_alerts: 5
-      initial_delay: 300
-- id: '1634569751638'
-  alias: Blueprints Notification Porte Sous Sol Ouverte
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      sensor_entity: binary_sensor.alarme_porte_sous_sol
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Sous_Sol ouverte
-            après le coucher du soleil'
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Sous_Sol OK'
-      notify_message: Porte Sous _Sol Ouverte
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      resolved_message: Porte Sous Sol Ok
-      initial_delay: 300
-      condition_entity_state: 'off'
-      max_alerts: 20
-      repeat_delay: 600
-- id: '1634569897913'
-  alias: Blueprint Notification Porte Garage Ouverte
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.alarme_porte_garage
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Garage ouverte
-            après le coucher du soleil'
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Garage OK'
-      notify_message: Porte Garage ouverte après le coucher du soleil
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 600
-      resolved_message: ' Porte Garage OK'
-      initial_delay: 300
-      max_alerts: 5
-- id: '1634571065075'
-  alias: Blueprint  Notification Porte frigo garage ouverte
-  description: '# Alarme porte frigo garage ouverte   '
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.detecteur_porte_frigo_ouverture
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Frigo Garage Ouverte'
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Porte Frigo Garage Fermée'
-      notify_message: ' '
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 60
-      resolved_message: ' '
-      initial_delay: 60
-      max_alerts: 5
-- id: '1634571983587'
-  alias: Blueprint Notification Temp congelo haute
-  description: '# Surveillance de la temperature du congelateur  '
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.alarme_temp_congelo_haute
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            T° Haute = {{states("sensor.congelo_aquara_4_temperature_congelo_aquara_4")|float(0)|round(2)
-            }}°C'
-          title: Congelateur
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            T° OK = {{states("sensor.congelo_aquara_4_temperature_congelo_aquara_4")|float(0)|round(2)
-            }}°C'
-          title: Congelateur
-      notify_message: ' '
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 600
-      resolved_message: ' '
-      initial_delay: 600
-      max_alerts: 5
-- id: '1634621594490'
-  alias: Blueprint Notification Def Com VP2
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.status_communication_vantage_pro_2
-      alert_state: 'off'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: Etat Reseau !!!
-          message: VP2 Off Line{{-"\n"-}}{{states("sensor.date_time") }}
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: VP2 On Line{{-"\n"-}} {{states("sensor.date_time") }}
-          title: Etat RESEAU!!!
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 300
-      initial_delay: 60
-      max_alerts: 5
-      resolved_message: ' '
-      notify_message: ' '
 - id: '1634916685737'
   alias: 03 Pusch gitub
   description: pousse vers githtub
@@ -277,65 +102,6 @@
     data: {}
     action: cover.open_cover
   mode: single
-- id: '1638119466260'
-  alias: BluePrint Notification Def Com Linky
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.status_communication_linky
-      alert_state: 'off'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: Com Linky off Line{{-"\n"-}}{{states("sensor.date_time") }}
-          title: Attention!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: Com Linky On Line{{-"\n"-}} {{states("sensor.date_time") }}
-          title: Tout Va Bien
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 300
-      initial_delay: 60
-      max_alerts: 5
-      resolved_message: ' '
-      notify_message: ' '
-- id: '1642958036645'
-  alias: Blueprint Notification Petite Porte Sous Sol Ouverte
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.alarme_petite_porte_sous_sol
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}Petite Porte Sous-Sol
-            ouverte après le coucher du soleil'
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            Petite Porte Sous-Sol OK'
-      notify_message: ' Petite Porte Sous-Sol ouverte après le coucher du soleil'
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 600
-      resolved_message: 'Petite Porte Sous-Sol OK '
-      max_alerts: 5
-      initial_delay: 300
 - id: '1644765337710'
   alias: 00 Démarrage System
   description: ''
@@ -420,71 +186,6 @@
       entity_id: cover.porte_garage
     action: cover_rf_time_based.set_known_position
   mode: single
-- id: '1656059504847'
-  alias: Robot AMX435 Al Bp Notif Tps lames atteint
-  description: Surveillance du temps d'utilisation des lame du robot
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.exterieur_am435x_awd_amx435x_temps_usage_lames
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            Lames robot à remplacer ={{states("sensor.exterieur_am435x_awd_duree_d_utilisation_des_lames")|float(0)|round(2)}}
-            h'
-          title: Alarme Robot AMX435X!!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            Lames robot OK'
-          title: Fin Alarme Robot AMX435X!!!
-      notify_message: Alerte {{ entity_name }}Déclenché
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 3600
-      resolved_message: Alerte {{ entity_name }} Résolu
-      initial_delay: 1
-      max_alerts: 10
-- id: '1669919504303'
-  alias: BluePrint Notification Temp basse Chalet
-  description: '# Surveillance de la temperature du chalet'
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.alarme_temp_chalet_basse
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }} {{-"\n"-}}T° Basse Chalet ={{states("sensor.esp174_temperature_air")
-            }}°C'
-          title: Alarme Temperature Basse Chalet!!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }} {{-"\n"-}}T° Basse Chalet ={{states("sensor.esp174_temperature_air")
-            }}°C'
-          title: Fin Alarme Temperature Basse Chalet!!!
-      notify_message: ' '
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 1800
-      resolved_message: ' '
-      initial_delay: 300
-      max_alerts: 5
 - id: '1671811895133'
   alias: Spots Exterieurs Terrasse Couverte
   description: Pilotage des spots terrasse couverte. Le mode (input_select.mode_spot_terrasse)
@@ -593,37 +294,6 @@
       message: PC Bureau Allumé apres 23:00{{-"\n"-}}{{states("sensor.date_time")
         }}
   mode: single
-- id: '1686145474191'
-  alias: BleuPrint Defaut Communication FreeBox
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: sensor.freebox_statut
-      alert_state: 'off'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}FreeBox OFF Ligne'
-          title: FREE NOK!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            FreeBox OnLine'
-          title: FREEBOX OK!!
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 300
-      max_alerts: 10
-      initial_delay: 180
-      notify_message: ' '
-      resolved_message: ' '
 - id: '1690355630909'
   alias: 08 Restart Addon UPS si en défaut
   description: ''
@@ -655,29 +325,6 @@
   - data:
       addon: a0d7b954_nut
     action: hassio.addon_restart
-  mode: single
-- id: '1698142750238'
-  alias: Notification niveau bas puits
-  description: ''
-  triggers:
-  - entity_id:
-    - sensor.esp174_niveau_remplissage_puit
-    for:
-      hours: 0
-      minutes: 5
-      seconds: 0
-    below: 0.8
-    trigger: numeric_state
-  conditions: []
-  actions:
-  - action: telegram_bot.send_message
-    metadata: {}
-    data:
-      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-        Niveau Puit: {{states(''sensor.esp174_niveau_puit'')|float(0)|round(2)}} ml'
-      title: Niveau eau puit inferieur à 0.8 ml depuis 10mn
   mode: single
 - id: '1698923695048'
   alias: Alerte Météo actualisation
@@ -840,69 +487,49 @@
   mode: single
 - id: '1710317639852'
   alias: MP2 Défaut Status Bus VE
-  description: Alarme Status Bus VE — notification immédiate (5s) et notification
-    d'indisponibilité prolongée (5 min), sans action automatique (reboot supprimé).
+  description: Alerte Telegram sur un état anormal ou inconnu du Status Bus VE. L'arrêt
+    (off) et l'indisponibilité sont gérés par le tableau d'alarmes.
   triggers:
-  - trigger: state
-    entity_id:
+  - entity_id:
     - sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state
-    to: unavailable
     for:
       seconds: 5
-    id: alerte_immediate
-  - trigger: state
-    entity_id:
-    - sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state
     to: unknown
-    for:
-      seconds: 5
-    id: alerte_immediate
-  - trigger: state
-    entity_id:
+    trigger: state
+  - entity_id:
     - sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state
     for:
       minutes: 2
-    id: alerte_immediate
-  - trigger: state
-    entity_id:
-    - sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state
-    to: unavailable
-    for:
-      minutes: 5
-    id: alerte_prolongee
+    trigger: state
   conditions:
-  - condition: template
-    value_template: '{% set st = states(''sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state'')
-      %}  {{ st in [''unknown'',''unavailable''] or st not in [''Float'',''Bulk'',''Absorption'',''Passthrough'',''Inverting'',''float'',''bulk'',''absorption'',''passthrough'',''inverting'']
-      }}'
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state
+      state:
+      - 'off'
+      - unavailable
+      - Float
+      - Bulk
+      - Absorption
+      - Passthrough
+      - Inverting
+      - float
+      - bulk
+      - absorption
+      - passthrough
+      - inverting
   actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: alerte_immediate
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: ALARME!! DISFONCTIONNEMENT BUS VE
-          message: '{{ states(''sensor.date_time'') }}{{-"\n"-}}
+  - action: telegram_bot.send_message
+    data:
+      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
+      message: '{{ states(''sensor.date_time'') }}{{-"\n"-}}
 
-            MP2-Status Bus VE -> {{ states(''sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state'')
-            }}
+        MP2-Status Bus VE -> {{ states(''sensor.victron_mqtt_c0619ab1db0d_vebus_276_vebus_inverter_state'')
+        }}
 
-            Etats attendus: Float/float/Bulk/bulk/Absorption/absorption/Passthrough/passthrough/Inverting/inverting'
-    - conditions:
-      - condition: trigger
-        id: alerte_prolongee
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: "\U0001F6A8 Onduleur indisponible depuis 5 min"
-          message: Status Bus VE toujours indisponible depuis 5 minutes. Intervention
-            manuelle nécessaire (aucun reboot automatique n'est déclenché).
-        note: Notification uniquement — le reboot automatique du Cerbo a été retiré
-          à la demande de l'utilisateur.
+        Etats attendus: Float/float/Bulk/bulk/Absorption/absorption/Passthrough/passthrough/Inverting/inverting'
+      title: ALARME!! DISFONCTIONNEMENT BUS VE
   mode: single
 - id: '1711527591458'
   alias: Aqara Magic Cube
@@ -1378,29 +1005,6 @@
         | float(400) | round(0) }}, "rmode": "{{ states("select.esp176_routeur_mode_fonctionnement_routeur")
         }}"}'
   mode: single
-- id: '1726480156769'
-  alias: Surveillance Puissance Chalet
-  description: ''
-  triggers:
-  - entity_id:
-    - sensor.esp131_pzem_chalet_puissance
-    for:
-      hours: 0
-      minutes: 10
-      seconds: 0
-    above: 500
-    trigger: numeric_state
-  conditions: []
-  actions:
-  - action: telegram_bot.send_message
-    metadata: {}
-    data:
-      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      message: '{{states("sensor.date_time") }}{{-"\n"-}} Puissance Chalet > 300w
-        depuis 10mn{{-"\n"-}} P= {{states(''sensor.esp131_pzem_chalet_puissance'')|float(0)|round(2)}}
-        W'
-      title: Consommation Chalet
-  mode: single
 - id: '1728311341373'
   alias: '07 Notification: anniversaire à souhaiter'
   description: Rappel anniversaire
@@ -1427,25 +1031,6 @@
 
         aujourd''hui'
       title:
-- id: '1729177635873'
-  alias: Defaut Secteur
-  description: Surveille la tension d'entrée du MP2
-  triggers:
-  - trigger: numeric_state
-    entity_id:
-    - sensor.victron_mqtt_c0619ab1db0d_grid_31_grid_voltage
-    below: 20
-    id: tensionbasse
-  conditions: []
-  actions:
-  - action: telegram_bot.send_message
-    metadata: {}
-    data:
-      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      message: '{{states("sensor.date_time") }}{{-"\n"-}} U Secteur= {{states(''sensor.victron_mqtt_c0619ab1db0d_grid_31_grid_voltage'')}}
-        V'
-      title: Defaut Secteur Vu par MP2
-  mode: single
 - id: '1730650651996'
   alias: Comptage Energie maison tempo
   description: Attribue le comptage d’énergie maison en fonction du tarif Tempo
@@ -2096,68 +1681,6 @@
     target:
       entity_id: light.ecran02_backlight
   mode: single
-- id: '1765209914301'
-  alias: Notification U6+ Bureau Deconnecté
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.status_u6_bureau
-      alert_state: 'off'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}U6+ Bureau OFF Ligne'
-          title: FREE NOK!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            U6+ Bureau OnLine'
-          title: FREEBOX OK!!
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 300
-      max_alerts: 10
-      initial_delay: 180
-      notify_message: ' '
-      resolved_message: ' '
-- id: '1765210056242'
-  alias: Notification U6+ Sous Sol Deconnecté
-  description: Blue Print
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.status_u6_sous_sol
-      alert_state: 'off'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}U6+ Sous Sol OFF Ligne'
-          title: FREE NOK!!
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            U6+ Sous Sol OnLine'
-          title: FREEBOX OK!!
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 300
-      max_alerts: 10
-      initial_delay: 180
-      notify_message: ' '
-      resolved_message: ' '
 - id: '1765795366962'
   alias: Spot Exterieur Sous Sol  - Détection + Mode (Auto/Arrêt/Forcé)
   description: Pilotage du spot extérieur sous-sol. Le mode (input_select.mode_spot_sous_sol)
@@ -3877,22 +3400,6 @@
       entity_id: input_boolean.rebootweewx2026
     data: {}
   mode: single
-- id: '1787763504633'
-  alias: Alerte utilisation disque Frigate recordings
-  description: Surveillance disque Frigate recordings
-  triggers:
-  - trigger: numeric_state
-    entity_id: sensor.lxc_frigate_120_frigate_recordings_utilisation
-    above: 85
-  conditions: []
-  actions:
-  - action: telegram_bot.send_message
-    data:
-      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      title: ⚠️ Disque Frigate
-      message: '{{states("sensor.date_time") }}{{-"\n"-}}Disque Frigate presque plein
-        : {{ states(''sensor.lxc_frigate_120_frigate_recordings_utilisation'') }}%'
-  mode: single
 - id: '1787807120062'
   alias: Rapport 23:59 Journalier Recap Energie IA V4
   description: ''
@@ -4941,43 +4448,6 @@
 
         Valeur actuelle dans le SmartShunt : 214 Ah — à ajuster si écart significatif.'
   mode: single
-- id: '1788272994046'
-  alias: Blueprint Notification Congelo Garage Off
-  description: Surveillance de la prise du congélateur garage (off ou indisponible)
-  use_blueprint:
-    path: pavax/nagging_alert_notification.yaml
-    input:
-      condition_entity_state: 'on'
-      sensor_entity: binary_sensor.congelo_garage_probleme
-      alert_state: 'on'
-      alert_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            Congélateur garage : prise OFF ou indisponible
-
-            (état = {{ states("switch.congelo_garage") }})'
-          title: Congélateur Garage
-      resolved_action:
-      - action: telegram_bot.send_message
-        metadata: {}
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: '{{states("sensor.date_time") }}{{-"\n"-}}
-
-            Congélateur garage : prise OK
-
-            (état = {{ states("switch.congelo_garage") }})'
-          title: Congélateur Garage
-      notify_message: ' '
-      notify_device: e3e6d517ff15af6c0ac17f0455a06420
-      repeat_delay: 600
-      resolved_message: ' '
-      initial_delay: 300
-      max_alerts: 5
 - id: '1788622034535'
   alias: Spot Garage - Détection + Mode (Auto/Arrêt/Forcé)
   description: Pilotage du spot extérieur garage. Le mode (input_select.mode_spot_garage)
@@ -5339,55 +4809,6 @@
           value: '{{ dict(log_existant, hf=heure_fin, sf=soc_fin, lf=linky_fin) |
             tojson }}'
   mode: queued
-- id: '1789141915493'
-  alias: Piscine ESP178 Disponibilité
-  description: Alerte Telegram si l'ESP178 Piscine est indisponible depuis 5 minutes,
-    et notification de retour à la normale
-  triggers:
-  - entity_id:
-    - binary_sensor.esp178_piscine_status
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-    to:
-    - 'off'
-    trigger: state
-    id: indisponible
-  - entity_id:
-    - binary_sensor.esp178_piscine_status
-    to:
-    - 'on'
-    trigger: state
-    id: retour_normal
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-  conditions: []
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: indisponible
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: L'ESP178 Piscine est indisponible depuis 5 minutes.
-          title: Piscine ⚠️
-        metadata: {}
-    - conditions:
-      - condition: trigger
-        id: retour_normal
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          message: L'ESP178 Piscine est de nouveau disponible.
-          title: Piscine ✅
-        metadata: {}
-  mode: single
 - id: '1789453273376'
   alias: Spots extérieurs - Extinction si allumés de jour
   description: 'Éteint automatiquement un spot garage/cuisine/sous-sol s''il reste
@@ -5414,28 +4835,6 @@
       entity_id: '{{ trigger.entity_id }}'
   mode: parallel
   max: 10
-- id: '1789802808236'
-  alias: Alerte Stagnation Trafic Domo
-  description: Notifie sur Telegram si le trafic traite par CrowdSec pour domo.rem81.com
-    reste fige plus de 4h (indice d'un probleme dans la chaine de logs).
-  triggers:
-  - trigger: state
-    entity_id: binary_sensor.stagnation_trafic_domo
-    to: 'on'
-  actions:
-  - action: telegram_bot.send_message
-    data:
-      config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-      title: Alerte Securite NPM
-      message: '⚠️ {{ now().strftime(''%d/%m/%Y %H:%M'') }}
-
-
-        Trafic fige : domo.rem81.com
-
-        Aucune nouvelle ligne traitee par CrowdSec depuis plus de 4h.
-
-        Verifier Nginx/logrotate sur le LXC 106.'
-      parse_mode: plain_text
 - id: '1790242593269'
   alias: Imprimante 3D - Extinction fin d'impression
   description: Au début d'impression, note le compteur d'énergie de la prise. À la
@@ -5542,60 +4941,6 @@
             message: '⚠️ Aucune sauvegarde réussie depuis plus de 24 h pour : {{ en_retard
               | join('', '') }}{{-"\n"-}}{{ states(''sensor.date_time'') }}'
   mode: queued
-- id: '1791188891601'
-  alias: Alerte sonde puits figée ou indisponible
-  description: Prévient par Telegram si la sonde de niveau du puits (esp174) renvoie
-    la même valeur depuis 24 h (sonde bloquée) ou reste indisponible plus d'1 h.
-  triggers:
-  - trigger: state
-    entity_id: sensor.esp174_niveau_puit
-    not_to:
-    - unavailable
-    - unknown
-    for:
-      hours: 24
-      minutes: 0
-      seconds: 0
-    id: fige
-  - trigger: state
-    entity_id: sensor.esp174_niveau_puit
-    to: unavailable
-    for:
-      hours: 1
-      minutes: 0
-      seconds: 0
-    id: indisponible
-  conditions: []
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: fige
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: Sonde puits figée
-          message: '{{ now().strftime(''%d/%m/%Y %H:%M'') }}
-
-            La sonde de niveau du puits (esp174) renvoie la même valeur depuis 24
-            h : {{ states(''sensor.esp174_niveau_puit'') }}.
-
-            Vérifier la sonde (encrassement, câble, alimentation).'
-    - conditions:
-      - condition: trigger
-        id: indisponible
-      sequence:
-      - action: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: Sonde puits indisponible
-          message: '{{ now().strftime(''%d/%m/%Y %H:%M'') }}
-
-            Le niveau du puits (esp174) est indisponible depuis plus d''1 h.
-
-            Vérifier l''ESP174 et la liaison Modbus.'
-  mode: single
 - id: '1791301184801'
   alias: Alerte 21:30 - Charge VE de nuit
   description: Prévient si la charge VE de la nuit risque d'être impossible ou incomplète
@@ -6278,7 +5623,7 @@
   mode: single
 - id: '1793779958943'
   alias: Alarme Notification tableau alarmes
-  description: 'Telegram pour le tableau d''alarmes (Industrial Alarm Panel) : message
+  description: 'Notify Hub pour le tableau d''alarmes (Industrial Alarm Panel) : message
     à l''apparition, rappels toutes les 10 min PAR ALARME tant qu''elle est active
     et non acquittée (arrêt dès l''acquittement ou le retour à la normale) avec un
     nombre de rappels selon la priorité (critique 5, haute 5, moyenne 3, basse 1,
@@ -6310,6 +5655,8 @@
         | map(attribute=''entity_id'') | first | default('''') }}'
       nb_rappels: '{{ {''critical'': 5, ''high'': 5, ''medium'': 3, ''low'': 1, ''info'':
         0, ''status'': 0}.get(trigger.to_state.attributes.priority, 5) }}'
+      nh_priorite: '{{ {''critical'':''critical'',''high'':''alert'',''medium'':''alert'',''low'':''info'',''info'':''digest'',''status'':''digest''}.get(trigger.to_state.attributes.priority,
+        ''alert'') }}'
   - choose:
     - conditions:
       - condition: template
@@ -6328,10 +5675,9 @@
             variables:
               message: 'Alarme {{ nom | replace('' : '', '' '') | regex_replace(''
                 [(][^)]*[)]'', '''') }}.'
-      - action: telegram_bot.send_message
+      - action: notify_hub.send
         data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
-          title: "\U0001F6A8 Alarme"
+          title: "\U0001F6A8 Alarme NH"
           message: '{{ states(''sensor.date_time'') }}
 
             {{ nom }}
@@ -6346,6 +5692,17 @@
             Repère : {{ repere }}
 
             Priorité : {{ priorite }}'
+          people:
+          - person.remy
+          source: Tableau d'alarmes
+          tag: ta_{{ rule_id }}
+          priority: '{{ nh_priorite }}'
+          actions:
+          - title: Acquitter l'alarme
+            action: industrial_alarm_panel.acknowledge_alarm
+            data:
+              rule_id: '{{ rule_id }}'
+              comment: Acquitté depuis la notification
       - if:
         - condition: template
           value_template: '{{ trigger.to_state.attributes.priority in [''info'', ''status'']
@@ -6371,9 +5728,8 @@
               value_template: '{{ is_state_attr(rule_sensor, ''lifecycle_state'',
                 ''ACTIVE_UNACK'') }}'
             then:
-            - action: telegram_bot.send_message
+            - action: notify_hub.send
               data:
-                config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
                 title: ⏰ Rappel alarme
                 message: '{{ states(''sensor.date_time'') }}
 
@@ -6387,6 +5743,17 @@
                   Toujours active et non acquittée
 
                   Lieu : {{ lieu }}'
+                people:
+                - person.remy
+                source: Tableau d'alarmes
+                tag: ta_{{ rule_id }}
+                priority: '{{ nh_priorite }}'
+                actions:
+                - title: Acquitter l'alarme
+                  action: industrial_alarm_panel.acknowledge_alarm
+                  data:
+                    rule_id: '{{ rule_id }}'
+                    comment: Acquitté depuis la notification
             else:
             - stop: 'Alarme acquittée ou revenue à la normale : rappels arrêtés'
     - conditions:
@@ -6394,9 +5761,8 @@
         value_template: '{{ trigger.to_state.attributes.event_type == ''cleared''
           }}'
       sequence:
-      - action: telegram_bot.send_message
+      - action: notify_hub.send
         data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
           title: ✅ Retour à la normale
           message: '{{ states(''sensor.date_time'') }}
 
@@ -6408,14 +5774,19 @@
             else '''' }}
 
             Lieu : {{ lieu }}'
+          people:
+          - person.remy
+          source: Tableau d'alarmes
+          tag: ta_{{ rule_id }}
+          priority: '{{ ''alert'' if nh_priorite == ''critical'' else nh_priorite
+            }}'
     - conditions:
       - condition: template
         value_template: '{{ trigger.to_state.attributes.event_type == ''acknowledged''
           }}'
       sequence:
-      - action: telegram_bot.send_message
+      - action: notify_hub.send
         data:
-          config_entry_id: 01JZDD4YV6TJXXZ0BGJ3BDGD5A
           title: ⏰ Rappel alarme
           message: '{{ states(''sensor.date_time'') }}
 
@@ -6429,6 +5800,12 @@
             Toujours active et acquittée
 
             Lieu : {{ lieu }}'
+          people:
+          - person.remy
+          source: Tableau d'alarmes
+          tag: ta_{{ rule_id }}
+          priority: '{{ ''alert'' if nh_priorite == ''critical'' else nh_priorite
+            }}'
   mode: parallel
   max: 30
 - id: '1793811756960'
@@ -6692,32 +6069,6 @@
         target:
           entity_id: switch.chambre_parents_chambre_parents_sun_tracking
   mode: restart
-- id: '1797406807178'
-  alias: Test - Copie des alarmes vers Notify Hub
-  description: 'Test temporaire : copie sur Notify Hub les apparitions et retours
-    à la normale du tableau d''alarmes. L''automatisme Telegram reste inchangé. À
-    désactiver ou supprimer après essai.'
-  triggers:
-  - entity_id: sensor.industrial_alarm_panel_last_event
-    trigger: state
-  conditions:
-  - attribute: event_type
-    condition: state
-    entity_id: sensor.industrial_alarm_panel_last_event
-    state:
-    - activated
-    - cleared
-  actions:
-  - action: notify_hub.send
-    data:
-      message: '{{ states(''sensor.date_time'') }} - {{ trigger.to_state.attributes.name
-        }}'
-      priority: alert
-      source: Tableau d'alarmes
-      title: "{{ '\U0001F6A8 Alarme' if trigger.to_state.attributes.event_type ==
-        'activated' else '✅ Retour à la normale' }}"
-  max: 30
-  mode: queued
 - id: '1797417210916'
   alias: Volvo - Alerte reconnexion nécessaire
   description: Telegram dès que Home Assistant demande une reconnexion Volvo, rappel
